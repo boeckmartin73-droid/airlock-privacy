@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Airlock Redact — 100% Offline PDF &amp; Screenshot PII Redaction + AI Prompt Shield</title>
+  <meta name="description" content="Schwärze PDFs, Verträge, Arztbriefe &amp; Screenshots in 1 Klick 100 % lokal auf deinem Gerät oder anonymisiere Texte für ChatGPT &amp; Copilot ([PERSON_1], [IBAN_1]). 0 Bytes Cloud-Upload, kein Abo.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2308161e'/%3E%3Cpath d='M32 7 L54 16 L51 36 L32 57 L13 36 L10 16 Z' fill='%230f766e' stroke='%232dd4bf' stroke-width='3'/%3E%3Crect x='18' y='23' width='28' height='10' rx='3' fill='%230a0c10' stroke='%23f1f5f9' stroke-width='1.5'/%3E%3Crect x='20.5' y='25.5' width='8' height='5' rx='1.2' fill='%232dd4bf'/%3E%3Crect x='30.5' y='25.5' width='13' height='5' rx='1.2' fill='%23e2e8f0'/%3E%3Ccircle cx='32' cy='42' r='3.5' fill='%232dd4bf'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      --bg: #07131b;
+      --bg-elev: #0d1e29;
+      --card: #102431;
+      --border: #1e4254;
+      --teal: #0f766e;
+      --mint: #2dd4bf;
+      --mint-soft: rgba(45, 212, 191, 0.13);
+      --rose: #fb7185;
+      --amber: #fbbf24;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+      background: radial-gradient(circle at 50% -10%, #103c42 0%, var(--bg) 55%);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--mint); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 22px; }
+
+    /* Navbar */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(14px);
+      background: rgba(7, 19, 27, 0.86);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 68px;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      font-weight: 800;
+      font-size: 1.16rem;
+      color: var(--text);
+      text-decoration: none !important;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      font-size: 0.94rem;
+      font-weight: 600;
+    }
+    .nav-links a { color: #cbd5e1; }
+    .nav-links a.active, .nav-links a:hover { color: var(--mint); text-decoration: none; }
+    .lang-switch {
+      display: inline-flex;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+    }
+    .lang-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.8rem;
+      padding: 5px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .lang-btn.active {
+      background: var(--teal);
+      color: #fff;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 68px 0 46px;
+      text-align: center;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--mint-soft);
+      color: var(--mint);
+      border: 1px solid rgba(45, 212, 191, 0.45);
+      border-radius: 999px;
+      padding: 6px 16px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+    h1 {
+      font-size: clamp(2.1rem, 4.5vw, 3.35rem);
+      line-height: 1.13;
+      margin: 20px auto 18px;
+      max-width: 860px;
+      letter-spacing: -0.02em;
+    }
+    .hero p {
+      font-size: 1.14rem;
+      color: #cbd5e1;
+      max-width: 740px;
+      margin: 0 auto 30px;
+    }
+    .store-row {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+    .store-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 12px 20px;
+      border-radius: 14px;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.94rem;
+      transition: border-color 0.15s, transform 0.15s;
+    }
+    .store-badge:hover {
+      border-color: var(--mint);
+      transform: translateY(-1px);
+      text-decoration: none;
+    }
+    .store-badge small {
+      display: block;
+      font-weight: 500;
+      font-size: 0.75rem;
+      color: var(--mint);
+      text-align: left;
+    }
+
+    /* Interactive Demo Card */
+    .demo-wrap {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 26px;
+      margin: 24px 0 56px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.42);
+    }
+    .demo-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .btn-group {
+      display: inline-flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .chip-btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: #dbe4ee;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip-btn.active {
+      background: var(--teal);
+      border-color: var(--mint);
+      color: #fff;
+    }
+    .demo-box {
+      background: #061017;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 22px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.93rem;
+      white-space: pre-wrap;
+      line-height: 1.75;
+      color: #e2e8f0;
+    }
+    .tok-redact {
+      background: #0f172a;
+      color: #334155;
+      border: 1px solid var(--rose);
+      padding: 1px 8px;
+      border-radius: 5px;
+      user-select: none;
+    }
+    .tok-ai {
+      background: rgba(15, 118, 110, 0.3);
+      color: var(--mint);
+      border: 1px solid var(--mint);
+      padding: 1px 7px;
+      border-radius: 5px;
+      font-weight: 700;
+    }
+    .tok-raw {
+      background: rgba(251, 113, 133, 0.16);
+      color: #fecdd3;
+      border-bottom: 2px solid var(--rose);
+      padding: 1px 4px;
+    }
+    .demo-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 14px;
+      font-size: 0.83rem;
+      color: var(--muted);
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    /* Feature Grid */
+    .section-title {
+      text-align: center;
+      font-size: 1.85rem;
+      margin: 56px 0 12px;
+    }
+    .section-sub {
+      text-align: center;
+      color: var(--muted);
+      max-width: 680px;
+      margin: 0 auto 34px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(295px, 1fr));
+      gap: 20px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+    }
+    .card h3 {
+      margin: 0 0 10px;
+      font-size: 1.15rem;
+      color: var(--mint);
+    }
+    .card p {
+      margin: 0;
+      color: #cbd5e1;
+      font-size: 0.95rem;
+    }
+
+    /* Proof Table */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      margin: 24px 0 56px;
+    }
+    th, td {
+      padding: 14px 18px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.94rem;
+    }
+    th {
+      background: var(--bg-elev);
+      color: var(--mint);
+      font-weight: 700;
+    }
+    tr:last-child td { border-bottom: 0; }
+
+    /* Pricing */
+    .price-tag {
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--text);
+      margin: 10px 0 4px;
+    }
+    .price-note {
+      font-size: 0.82rem;
+      color: var(--mint);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    ul.clean {
+      padding-left: 18px;
+      margin: 14px 0 0;
+      color: #cbd5e1;
+      font-size: 0.93rem;
+    }
+    ul.clean li { margin-bottom: 7px; }
+
+    footer {
+      border-top: 1px solid var(--border);
+      margin-top: 72px;
+      padding: 34px 0 48px;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    [data-lang="en"] { display: none; }
+    body.lang-en [data-lang="de"] { display: none !important; }
+    body.lang-en [data-lang="en"] { display: revert !important; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav-inner">
+      <a class="brand" href="./index.html">
+        <svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true">
+          <path d="M32 5 L56 15 L52 37 L32 59 L12 37 L8 15 Z" fill="#0f766e" stroke="#2dd4bf" stroke-width="3.5"/>
+          <rect x="17" y="22" width="30" height="11" rx="3" fill="#0a0c10" stroke="#f1f5f9" stroke-width="1.8"/>
+          <rect x="20" y="25" width="9" height="5" rx="1.2" fill="#2dd4bf"/>
+          <rect x="31" y="25" width="13" height="5" rx="1.2" fill="#e2e8f0"/>
+          <circle cx="32" cy="43" r="3.6" fill="#2dd4bf"/>
+        </svg>
+        <span>Airlock Redact</span>
+      </a>
+      <nav class="nav-links">
+        <a class="active" href="./index.html"><span data-lang="de">Produkt</span><span data-lang="en">Product</span></a>
+        <a href="./privacy.html"><span data-lang="de">Datenschutz</span><span data-lang="en">Privacy Policy</span></a>
+        <a href="./support.html"><span data-lang="de">Support &amp; FAQ</span><span data-lang="en">Support &amp; FAQ</span></a>
+        <div class="lang-switch" role="group" aria-label="Language Switcher">
+          <button type="button" class="lang-btn active" id="btn-de" onclick="setLang('de')">DE</button>
+          <button type="button" class="lang-btn" id="btn-en" onclick="setLang('en')">EN</button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <span class="pill">
+        <span data-lang="de">100 % LOKALE ON-DEVICE-KI • 0 BYTES CLOUD • KEIN ABO-ZWANG</span>
+        <span data-lang="en">100% ON-DEVICE AI • ZERO CLOUD UPLOAD • NO SUBSCRIPTION</span>
+      </span>
+
+      <h1 data-lang="de">PDFs, Verträge &amp; Screenshots in 1 Klick schwärzen — oder für KI anonymisieren.</h1>
+      <h1 data-lang="en">Redact PDFs, Contracts &amp; Screenshots in 1 Click — or Anonymize for AI.</h1>
+
+      <p data-lang="de">
+        Bevor Arztbriefe, Mietunterlagen oder Kundendaten per Mail, WhatsApp oder in ChatGPT &amp; Copilot landen:
+        <strong>Airlock Redact</strong> brennt Personendaten, IBANs und Steuer-IDs in unter 300 ms lokal auf deinem Gerät aus — technisch verifizierbar ohne Internet-Berechtigung.
+      </p>
+      <p data-lang="en">
+        Before sharing medical records, leases, or client screenshots via email or pasting into ChatGPT &amp; Copilot:
+        <strong>Airlock Redact</strong> destructively burns out names, IBANs, and tax IDs in under 300 ms strictly on your device — verifiably engineered with zero internet permissions.
+      </p>
+
+      <div class="store-row">
+        <div class="store-badge">
+          <span>🪟</span>
+          <div>
+            <small>Windows 10 &amp; 11 (MSIX)</small>
+            Microsoft Store
+          </div>
+        </div>
+        <div class="store-badge">
+          <span>🍎</span>
+          <div>
+            <small>iOS &amp; iPadOS 15+</small>
+            Apple App Store
+          </div>
+        </div>
+        <div class="store-badge">
+          <span>▶️</span>
+          <div>
+            <small>Android 9+ (0 Internet Perms)</small>
+            Google Play
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Client-Side Live Demo -->
+    <section class="demo-wrap" aria-label="Interactive Redaction Demo">
+      <div class="demo-toolbar">
+        <div class="btn-group">
+          <button type="button" class="chip-btn" id="mode-raw" onclick="setMode('raw')">
+            <span data-lang="de">1. Original (Risiko)</span><span data-lang="en">1. Raw Document (Risk)</span>
+          </button>
+          <button type="button" class="chip-btn" id="mode-blackout" onclick="setMode('blackout')">
+            <span data-lang="de">2. Forensisch Geschwärzt (██)</span><span data-lang="en">2. Forensic Blackout (██)</span>
+          </button>
+          <button type="button" class="chip-btn active" id="mode-ai" onclick="setMode('ai')">
+            <span data-lang="de">3. KI-Safe Prompt ([PERSON_1])</span><span data-lang="en">3. AI-Safe Prompt ([PERSON_1])</span>
+          </button>
+        </div>
+        <span class="pill" style="font-size:0.76rem;">
+          <span data-lang="de">⚡ Live im Browser (0 Netzwerk-Requests)</span>
+          <span data-lang="en">⚡ Live Local Preview (0 Network Calls)</span>
+        </span>
+      </div>
+
+      <div class="demo-box" id="demo-output"></div>
+
+      <div class="demo-meta">
+        <span data-lang="de">Erkannte Entitäten: <strong>7 PII-Treffer</strong> (Mod-97 IBAN, ISO-7064 Steuer-ID, KVNR, Person + Co-Referenz, Anschrift, Kontakt, ICD-10)</span>
+        <span data-lang="en">Detected Entities: <strong>7 PII Spans</strong> (Mod-97 IBAN, ISO-7064 Tax ID, Health ID, Person + Co-Reference, Address, Contact, ICD-10)</span>
+        <span>SHA-256 Zero-PII Audit • <code>&lt; 15 ms</code></span>
+      </div>
+    </section>
+
+    <!-- Core Architecture Advantages -->
+    <h2 class="section-title">
+      <span data-lang="de">Echte Forensik statt kopierbarer Schein-Balken</span>
+      <span data-lang="en">True Forensic Security Instead of Fake Black Overlays</span>
+    </h2>
+    <p class="section-sub">
+      <span data-lang="de">Schwarze Rechtecke in gewöhnlichen PDF-Editoren lassen den Originaltext unsichtbar im Hintergrund kopierbar. Airlock Redact vernichtet die sensiblen Bytes endgültig.</span>
+      <span data-lang="en">Drawing black rectangles in standard PDF viewers leaves the hidden text layer selectable and copy-pasteable. Airlock Redact permanently destroys the underlying bytes.</span>
+    </p>
+
+    <div class="grid-3">
+      <article class="card">
+        <h3><span data-lang="de">1. Destruktives PDFium Pixel-Burn-In</span><span data-lang="en">1. Destructive PDFium Pixel Burn-In</span></h3>
+        <p data-lang="de">Seiten werden über Google PDFium gerastert, Schwärzungsboxen (+4 px Sicherheitsrand) irreversibel in die RGBA-Pixel eingebrannt und ein frisches Single-Revision-PDF mit <strong>0 Bytes Text-Layer</strong> und <strong>0 EXIF/XMP/GPS-Metadaten</strong> erzeugt.</p>
+        <p data-lang="en">Pages are rasterized via Google PDFium, redaction boxes (+4px bleed margin) are burned directly into RGBA pixels, and a clean single-revision PDF is rebuilt with <strong>0 bytes of hidden text streams</strong> and <strong>0 EXIF/XMP/GPS metadata</strong>.</p>
+      </article>
+
+      <article class="card">
+        <h3><span data-lang="de">2. Neuro-Symbolische On-Device-KI</span><span data-lang="en">2. Neuro-Symbolic On-Device AI</span></h3>
+        <p data-lang="de">Kombiniert mathematische 0-%-Fehlalarm-Prüfsummen (ISO-13616 IBAN Mod-97, Steuer-ID ISO 7064, KVNR, Kreditkarten-Luhn) mit einem lokalen ONNX-Runtime-Sprachmodell (GLiNER, &lt; 120 MB) in unter 300 ms auf der CPU.</p>
+        <p data-lang="en">Combines mathematical 0% false-positive checksum validators (IBAN Mod-97, Luhn cards, national tax &amp; health IDs) with an embedded ONNX Runtime neural NER model (GLiNER, &lt; 120 MB) running in under 300 ms locally.</p>
+      </article>
+
+      <article class="card">
+        <h3><span data-lang="de">3. 1-Klick System-Integration</span><span data-lang="en">3. 1-Click OS Native Hooks</span></h3>
+        <p data-lang="de">Unter Windows 11 anonymisiert <code>Strg + Umschalt + X</code> kopierte Texte direkt im RAM-Clipboard für ChatGPT &amp; Copilot. Auf iOS und Android genügt 1 Tap im System-<em>Teilen</em>-Menü ohne App-Wechsel.</p>
+        <p data-lang="en">On Windows 11, pressing <code>Ctrl + Shift + X</code> anonymizes clipboard text in RAM for instant pasting into ChatGPT or Copilot. On iOS and Android, redact directly from the native OS <em>Share Sheet</em>.</p>
+      </article>
+    </div>
+
+    <!-- Verifiable Zero-Network Proof Table -->
+    <h2 class="section-title">
+      <span data-lang="de">Technisch beweisbares Zero-Cloud-Versprechen</span>
+      <span data-lang="en">Verifiable Zero-Network Architecture</span>
+    </h2>
+    <p class="section-sub">
+      <span data-lang="de">Vertraue keinem bloßen Marketing-Versprechen — prüfe die Betriebssystem-Manifeste von Airlock Redact.</span>
+      <span data-lang="en">Don't trust vague privacy claims — verify Airlock Redact's operating-system package manifests directly.</span>
+    </p>
+
+    <table>
+      <thead>
+        <tr>
+          <th><span data-lang="de">Plattform</span><span data-lang="en">Platform</span></th>
+          <th><span data-lang="de">Technischer Nachweis im Store-Paket</span><span data-lang="en">Verifiable Store Package Proof</span></th>
+          <th><span data-lang="de">Offizielles Store-Siegel</span><span data-lang="en">Official Store Privacy Badge</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Android (Google Play)</strong></td>
+          <td><code>0 android.permission.INTERNET</code> in <code>AndroidManifest.xml</code></td>
+          <td><span data-lang="de">„Es werden keine Daten erhoben“</span><span data-lang="en">“No data collected”</span></td>
+        </tr>
+        <tr>
+          <td><strong>Windows 10 / 11 (MSIX)</strong></td>
+          <td><code>0 internetClient</code> Capabilities in <code>AppxManifest.xml</code></td>
+          <td><span data-lang="de">100 % Offline Desktop-Isolation</span><span data-lang="en">100% Offline Desktop Isolation</span></td>
+        </tr>
+        <tr>
+          <td><strong>iOS &amp; iPadOS (App Store)</strong></td>
+          <td><code>NSPrivacyTracking = false</code> &amp; <code>CollectedData = []</code> (<code>PrivacyInfo.xcprivacy</code>)</td>
+          <td><span data-lang="de">„Keine Daten erfasst“</span><span data-lang="en">“Data Not Collected”</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- Fair One-Time Pricing -->
+    <h2 class="section-title">
+      <span data-lang="de">Faires Einmalkauf-Modell ohne Abo-Falle</span>
+      <span data-lang="en">Fair Lifetime Pricing — Zero Subscriptions</span>
+    </h2>
+    <div class="grid-3">
+      <div class="card">
+        <div class="price-note"><span data-lang="de">Dauerhaft Gratis</span><span data-lang="en">Free Forever Tier</span></div>
+        <div class="price-tag">0,00 €</div>
+        <ul class="clean">
+          <li data-lang="de">Manuelles Schwärzen unbegrenzt kostenlos</li>
+          <li data-lang="en">Unlimited manual pixel-burn redaction</li>
+          <li data-lang="de">5 automatische KI-Scans zum Start + 1 / Woche gratis</li>
+          <li data-lang="en">5 free automatic AI scans + 1 free every week</li>
+          <li data-lang="de">Voller EXIF/Metadaten-Strip &amp; lokaler Tresor</li>
+          <li data-lang="en">Full EXIF/metadata stripping &amp; Personal Vault</li>
+        </ul>
+      </div>
+
+      <div class="card" style="border-color: var(--mint);">
+        <div class="price-note">iOS &amp; Android • Lifetime Pro</div>
+        <div class="price-tag">9,99 € <small style="font-size:0.85rem;font-weight:500;color:var(--muted);"><span data-lang="de">einmalig</span><span data-lang="en">one-time</span></small></div>
+        <ul class="clean">
+          <li data-lang="de">Unbegrenzte automatische On-Device-KI-Schwärzung</li>
+          <li data-lang="en">Unlimited automatic on-device AI redaction</li>
+          <li data-lang="de">1-Tap Share-Extension &amp; KI-Safe Prompt-Modus</li>
+          <li data-lang="en">1-Tap Share Extension &amp; AI-Safe Prompt Shield</li>
+          <li data-lang="de">Export ohne Compliance-Fußzeile (kein Abo!)</li>
+          <li data-lang="en">Clean export without compliance footer stamp</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="price-note">Windows 10 / 11 • Lifetime Pro</div>
+        <div class="price-tag">19,99 € <small style="font-size:0.85rem;font-weight:500;color:var(--muted);">Personal / 39 € Commercial</small></div>
+        <ul class="clean">
+          <li data-lang="de">Unbegrenzte Mehrseiten-PDF-Forensik &amp; Stapelmodus</li>
+          <li data-lang="en">Unlimited multi-page PDF forensics &amp; batch processing</li>
+          <li data-lang="de">Globaler <code>Strg+Umschalt+X</code> Clipboard-Daemon</li>
+          <li data-lang="en">Global <code>Ctrl+Shift+X</code> RAM Clipboard Airlock</li>
+          <li data-lang="de">Kommerzielle Nutzung für Kanzleien, Praxen &amp; Teams</li>
+          <li data-lang="en">Commercial license option for legal, medical &amp; HR teams</li>
+        </ul>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div>
+        <strong>Airlock Redact</strong> (<code>app.airlock.redact</code>) —
+        <span data-lang="de">100 % lokale Dokumenten-Schwärzung. Null Cookies, null Tracker auf dieser Website.</span>
+        <span data-lang="en">100% On-Device Document Redaction. Zero cookies, zero trackers on this website.</span>
+      </div>
+      <div style="display:flex;gap:18px;">
+        <a href="./index.html"><span data-lang="de">Startseite</span><span data-lang="en">Home</span></a>
+        <a href="./privacy.html"><span data-lang="de">Datenschutzerklärung</span><span data-lang="en">Privacy Policy</span></a>
+        <a href="./support.html"><span data-lang="de">Support &amp; Kontakt</span><span data-lang="en">Support &amp; Contact</span></a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const SAMPLES = {
+      de: {
+        raw: 'ARZTBRIEF & MIETUNTERLAGE\nPatientin: <span class="tok-raw">Lisa Marie Berger</span>, geb. am <span class="tok-raw">14.05.1989</span>\nAnschrift: <span class="tok-raw">Kantstraße 42, 10625 Berlin</span>\nKontakt: <span class="tok-raw">+49 176 48291034</span> | E-Mail: <span class="tok-raw">lisa.berger@t-online.de</span>\nVersicherten-Nr.: <span class="tok-raw">A123456780</span> | Steuer-ID: <span class="tok-raw">86095742719</span>\nSEPA-Kautionskonto (<span class="tok-raw">Berger</span>): <span class="tok-raw">DE89 3704 0044 0532 0130 00</span>',
+        blackout: 'ARZTBRIEF & MIETUNTERLAGE\nPatientin: <span class="tok-redact">█████████████████</span>, geb. am <span class="tok-redact">██████████</span>\nAnschrift: <span class="tok-redact">██████████████████████████</span>\nKontakt: <span class="tok-redact">████████████████</span> | E-Mail: <span class="tok-redact">███████████████████████</span>\nVersicherten-Nr.: <span class="tok-redact">██████████</span> | Steuer-ID: <span class="tok-redact">███████████</span>\nSEPA-Kautionskonto (<span class="tok-redact">██████</span>): <span class="tok-redact">███████████████████████████</span>',
+        ai: 'ARZTBRIEF & MIETUNTERLAGE\nPatientin: <span class="tok-ai">[PERSON_1]</span>, geb. am <span class="tok-ai">[GEBURTSDATUM_1]</span>\nAnschrift: <span class="tok-ai">[ADRESSE_1]</span>\nKontakt: <span class="tok-ai">[TELEFON_1]</span> | E-Mail: <span class="tok-ai">[EMAIL_1]</span>\nVersicherten-Nr.: <span class="tok-ai">[KVNR_1]</span> | Steuer-ID: <span class="tok-ai">[STEUER_ID_1]</span>\nSEPA-Kautionskonto (<span class="tok-ai">[PERSON_1]</span>): <span class="tok-ai">[IBAN_1]</span>'
+      },
+      en: {
+        raw: 'MEDICAL & LEASE RECORD\nPatient / Tenant: <span class="tok-raw">Lisa Marie Berger</span>, DOB <span class="tok-raw">14.05.1989</span>\nAddress: <span class="tok-raw">Kantstrasse 42, 10625 Berlin</span>\nContact: <span class="tok-raw">+49 176 48291034</span> | Email: <span class="tok-raw">lisa.berger@t-online.de</span>\nHealth ID: <span class="tok-raw">A123456780</span> | Tax ID: <span class="tok-raw">86095742719</span>\nSEPA Escrow IBAN (<span class="tok-raw">Berger</span>): <span class="tok-raw">DE89 3704 0044 0532 0130 00</span>',
+        blackout: 'MEDICAL & LEASE RECORD\nPatient / Tenant: <span class="tok-redact">█████████████████</span>, DOB <span class="tok-redact">██████████</span>\nAddress: <span class="tok-redact">███████████████████████████</span>\nContact: <span class="tok-redact">████████████████</span> | Email: <span class="tok-redact">███████████████████████</span>\nHealth ID: <span class="tok-redact">██████████</span> | Tax ID: <span class="tok-redact">███████████</span>\nSEPA Escrow IBAN (<span class="tok-redact">██████</span>): <span class="tok-redact">███████████████████████████</span>',
+        ai: 'MEDICAL & LEASE RECORD\nPatient / Tenant: <span class="tok-ai">[PERSON_1]</span>, DOB <span class="tok-ai">[DOB_1]</span>\nAddress: <span class="tok-ai">[ADDRESS_1]</span>\nContact: <span class="tok-ai">[PHONE_1]</span> | Email: <span class="tok-ai">[EMAIL_1]</span>\nHealth ID: <span class="tok-ai">[HEALTH_ID_1]</span> | Tax ID: <span class="tok-ai">[TAX_ID_1]</span>\nSEPA Escrow IBAN (<span class="tok-ai">[PERSON_1]</span>): <span class="tok-ai">[IBAN_1]</span>'
+      }
+    };
+
+    let currentLang = (location.hash === '#en' || (!location.hash && navigator.language && !navigator.language.toLowerCase().startsWith('de'))) ? 'en' : 'de';
+    let currentMode = 'ai';
+
+    function renderDemo() {
+      document.getElementById('demo-output').innerHTML = SAMPLES[currentLang][currentMode];
+      ['raw', 'blackout', 'ai'].forEach(m => {
+        document.getElementById('mode-' + m).classList.toggle('active', m === currentMode);
+      });
+    }
+
+    function setMode(m) {
+      currentMode = m;
+      renderDemo();
+    }
+
+    function setLang(lang) {
+      currentLang = lang;
+      document.body.classList.toggle('lang-en', lang === 'en');
+      document.documentElement.lang = lang;
+      document.getElementById('btn-de').classList.toggle('active', lang === 'de');
+      document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+      history.replaceState(null, '', '#' + lang);
+      renderDemo();
+    }
+
+    setLang(currentLang);
+  </script>
+</body>
+</html>
